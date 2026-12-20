@@ -1,0 +1,431 @@
+<article ng-controller="customstats.admin_game.edit_game_controller">
+
+	<div class="edit-customgame">
+
+		<div class="header">
+			<div class="headline ta-center">
+				<span>Admin Customgame Edit</span>
+				</div>
+			</div>
+
+		<div class="body">
+
+			<div class="edit-game-list">
+				<div class="header flex flex-row items-center">
+					<div class="badge-1 info justify-between" style="width: 100%">
+						<span>All Customs -- {{view.custom_game_list.length}}<br /><span>Active: {{view.stats.game_active_count}} / Canceled: {{view.stats.game_canceled_count}}</span></span>
+						<button class="btn-with-icon refresh" ng-click="view.get_game_list()"></button>
+						</div>
+					</div>
+				<div class="body edit-game-scrollbar">
+					<div>
+						<table class="customstats-table slim hover">
+							<tr>
+								<th>Game ID</th>
+								<th>Match date</th>
+								<th class="ta-center">Status</th>
+								</tr>
+
+							<tr ng-repeat="e in view.custom_game_list" ng-click="view.edit(e)">
+								<td>{{e.gameID}}</td>
+								<td>{{e.gameDate | phpdate: 'd.m.Y'}}</td>
+								<td class="ta-center">
+									<span class="badge-1 with-icon check-circle neon-green" ng-if="!e.canceled"></span>
+									<span class="badge-1 with-icon forbidden-circle neon-red" ng-if="e.canceled"></span>
+									</td>
+								</tr>
+
+							</table>
+						</div>
+					</div>
+				<div class="footer">
+					<button class="button-admin-1 new" ng-click="view.show_new_game()">New game</button>
+					</div>
+				</div>
+
+			<div class="edit-game-entry" ng-if="view.entry_edit">
+				<div class="header">
+					<div class="headline" ng-if="view.entry_edit.gameID">Edit Game ID: <b>{{view.entry_edit.gameID}}</b> -- played on: <i ng-if="view.entry_edit.gameDate">{{view.entry_edit.gameDate | phpdate: 'D, jS F Y'}}</i></div>
+					<div class="headline" ng-if="!view.entry_edit.gameID">Create New Game -- played on: <i ng-if="view.entry_edit.gameDate">{{view.entry_edit.gameDate | phpdate: 'D, jS F Y'}}</i></div>
+					<div class="flex grow"></div>
+					<div class="badge-1 info">
+						<span>Players</span>
+						<button class="btn-with-icon refresh" ng-click="view.get_player_list()"></button>
+						</div>
+					<div class="badge-1 info">
+						<span>Champs</span>
+						<button class="btn-with-icon refresh" ng-click="view.get_champion_list()"></button>
+						</div>
+					<div class="badge-1 info">
+						<span>Sources</span>
+						<button class="btn-with-icon refresh" ng-click="view.get_source_list()"></button>
+						</div>
+					<div class="badge-1 info">
+						<span>All</span>
+						<button class="btn-with-icon refresh" ng-click="view.reload_complete()"></button>
+						</div>
+
+					</div>
+				<div class="body">
+
+					<!-- left, height 100 % -->
+					<div class="game-data-general">
+						<table class="customstats-table slim">
+							<tr>
+								<td class="v-middle" style="min-width: 150px;">Game Date</td>
+								<td><input class="edit-game-input" type="text" ng-model="view.entry_edit.gameDate" style="width: 100%" /></td>
+								</tr>
+							<tr>
+								<td class="v-middle">Duration</td>
+								<td><input class="edit-game-input" type="text" placeholder="23.43" maxlength="5" ng-model="view.entry_edit.duration" style="width: 100%" /></td>
+								</tr>
+							<tr>
+								<td class="v-middle">Status</td>
+								<td>
+									<select class="edit-game-select-team" ng-options="e for e in view.status_list" ng-model="view.entry_edit.status" style="width: 75%; margin-right: 15px"></select>
+									<span class="badge-1 with-icon check-circle neon-green" ng-if="view.entry_edit.status == 'Active'"></span>
+									<span class="badge-1 with-icon forbidden-circle neon-red" ng-if="view.entry_edit.status == 'Canceled'"></span>
+									</td>
+								</tr>
+							<tr ng-if="view.entry"> <!-- if not a new game mask opened -->
+								<td class="v-middle">Create Time</td>
+								<td><input class="edit-game-input" type="text" ng-model="view.entry_edit.createTime" style="width: 100%" /></td>
+								</tr>
+							<tr>
+								<td class="v-middle">Source ID</td>
+								<td>
+									<select class="customstats-scrollbar edit-game-select-team" ng-options="e.sourceID as ('ID: ' + e.sourceID + ' -- ' + e.gameDate) for e in view.source_list" ng-change="view.change_source(view.entry_edit.sourceID)" ng-model="view.entry_edit.sourceID" style="width: 100%">
+										<option value="">Keine Quelle</option>
+										</select>
+									</td>
+								</tr>
+							<tr>
+								<td>Source</td>
+								<td class="v-middle" colspan="2">
+									<!-- deprecated, old implementation -->
+									<img ng-if="!view.source_edit.filename && view.source_edit.sourceID" class="source-url" ng-src="{{view.source_edit.url}}" ng-click="view.select_source()" />
+
+									<!-- new implementation -->
+									<img ng-if="view.source_edit.filename" class="source-url" ng-src="{{view.source_edit.image_url}}" ng-click="view.select_source()" />
+
+									<!-- no source -->
+									<span ng-if="!view.source_edit.sourceID"><i>No source found!</i></span>
+									</td>
+								</tr>
+							<tr>
+								<td>New Source</td>
+								<td colspan="3">
+									<!-- want to upload new source? -->
+									<input class="tournament-newgame-fileinput" type="file" ng-if="!view.show.image_uploaded" file-change="view.file_selected = files.length > 0" name="file" id="file" ng-file="uploadfiles" style="width: 100%" />
+									</td>
+								</tr>
+							<tr>
+								<td colspan="3" class="ta-center">
+									<div class="badge-1 success" ng-if="view.show.image_uploaded">Source upload complete!</div>
+									<button class="button-admin-1 delete" ng-disabled="!view.file_selected" ng-click="view.reset_file()" style="width: 50%">Reset File</button>
+									<button class="button-admin-1 new" ng-if="!view.show.image_uploaded" value="Upload" id="upload" ng-disabled="!view.file_selected" ng-click="view.prepare_image_upload(view.entry_edit)">Upload new source</button>
+									</td>
+								</tr>
+							<tr ng-if="!view.entry_edit.gameID">
+								<td>ROFL Metadata</td>
+								<td rowspan="2" colspan="3" class="ta-center">
+									<input class="tournament-newgame-fileinput" type="file" ng-if="!view.show.rofl_uploaded" file-change="view.rofl_file_selected = files.length > 0; view.read_rofl(files)" name="file" id="rofl_file" ng-file="uploadfiles" />
+									<span class="badge-1 error" ng-if="view.show.rofl_file.error">{{view.show.rofl_file.error}}</span>
+									<div class="flex flex-row" style="width: 100%; flex-wrap: nowrap">
+										<div class="badge-1 error small" style="margin-top: 5px; width: 100%">
+											<span>Reset</span>
+											<button class="btn-with-icon small forbidden-circle neon-red" ng-disabled="!view.rofl_file_selected" ng-click="view.reset_rofl_file()"></button>
+											</div>
+										<div class="badge-1 success small" style="margin-top: 5px; width: 100%">
+											<span>Import</span>
+											<button class="btn-with-icon small folder-cloud neon-green" ng-if="!view.show.rofl_metadata_import" ng-disabled="!view.rofl_file_selected" ng-click="view.import_rofl_metadata(view.rofl_metadata)"></button>
+											</div>
+										</div>
+									</td>
+								</tr>
+							</table>
+						</div>
+
+					<div class="game-data-team">
+						<div class="team team-one">
+							<div class="header">
+								<div class="name">Team [1]</div>
+								<div ng-repeat="index in [0,1,2,3,4]" class="d-flex flex-row align-items-center justify-content-center" style="gap: 5px">
+									<div ng-if="view.game_ban_edit[index].championID" ng-class="(view.champion_list | filter:{championID:view.game_ban_edit[index].championID}:true)[0].name_converted" style="width: 25px; height: 25px; background-size: contain"></div>
+									<select ng-if="view.async.is_ready" class="ban-select edit-game-select-team new-game-scrollbar tc-red" ng-options="e.championID as e.name for e in view.game_ban_edit[index].champion_pick_list" ng-model="view.game_ban_edit[index].championID" ng-change="view._update_selectable_champion()"></select>
+									</div>
+								<button class="button-admin-1 small delete" ng-click="view.reset_bans(1)">Ban reset</button>
+								<div>
+									<span>Winner&nbsp;</span>
+									<button class="btn-with-icon small shield-check" ng-class='{"neon-green": view.entry_edit.team_one_won}' ng-click="view.change_winner(view.game_player_edit, 1, true)" ng-disabled="view.entry_edit.team_one_won"></button>
+									<button class="btn-with-icon small shield-cross" ng-class='{"neon-red": !view.entry_edit.team_one_won}' ng-click="view.change_winner(view.game_player_edit, 1, false)" ng-disabled="!view.entry_edit.team_one_won"></button>
+									</div>
+								</div>
+							<div class="body">
+								<div class="player" ng-repeat="index in [0,1,2,3,4] track by $index">
+									<div class="summoners">
+										<select class="edit-game-select-team edit-game-scrollbar" ng-options="e.key as e.val for e in leagueapi.get_summoner_list()" ng-model="view.game_player_edit[index].summoner_one"></select>
+										<select class="edit-game-select-team edit-game-scrollbar" ng-options="e.key as e.val for e in leagueapi.get_summoner_list()" ng-model="view.game_player_edit[index].summoner_two"></select>
+										</div>
+									<div class="level">
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e for e in leagueapi.get_level_list()" ng-model="view.game_player_edit[index].level"></select>
+										</div>
+									<div class="champion d-flex align-items-center justify-content-center" style="min-width: 135px; gap: 5px">
+										<div ng-if="view.game_player_edit[index].championID" ng-class="(view.champion_list | filter:{championID:view.game_player_edit[index].championID}:true)[0].name_converted" style="width: 25px; height: 25px; background-size: contain"></div>
+										<select ng-if="view.async.is_ready" class="edit-game-select-team new-game-scrollbar" ng-options="e.championID as e.name for e in view.game_player_edit[index].champion_pick_list" ng-model="view.game_player_edit[index].championID" ng-change="view._update_selectable_champion()">
+											<option value="">No Champ</option>
+											</select>
+										</div>
+									<div class="summoner">
+										<select ng-if="view.async.is_ready" class="edit-game-select-team new-game-scrollbar" ng-options="e.playerID as e.ingame_name for e in view.game_player_edit[index].player_pick_list" ng-model="view.game_player_edit[index].playerID" ng-change="view._update_selectable_player()">
+											<option value="">No Player</option>
+											</select>
+										</div>
+									<div class="position">
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e for e in leagueapi.get_position_list()" ng-model="view.game_player_edit[index].position"></select>
+										</div>
+									<div class="kda">
+										<input class="input edit-game-input-team" type="text" maxlength="2" placeholder="K" ng-model="view.game_player_edit[index].kills" />
+										<input class="input edit-game-input-team" type="text" maxlength="2" placeholder="D" ng-model="view.game_player_edit[index].deaths" />
+										<input class="input edit-game-input-team" type="text" maxlength="2" placeholder="A" ng-model="view.game_player_edit[index].assists" />
+										</div>
+									<div class="cs">
+										<input class="input edit-game-input-team" type="text" maxlength="3" placeholder="CS" ng-model="view.game_player_edit[index].creep_score" />
+										</div>
+									<div class="gold">
+										<input class="input edit-game-input-team" type="" maxlength="5" placeholder="Gold" ng-model="view.game_player_edit[index].gold" />
+										</div>
+									</div>
+								</div>
+							</div>
+						<div class="team team-two">
+							<div class="header">
+								<div class="name">Team [2]</div>
+								<div ng-repeat="index in [5,6,7,8,9]" class="d-flex flex-row align-items-center justify-content-center" style="gap: 5px">
+									<div ng-if="view.game_ban_edit[index].championID" ng-class="(view.champion_list | filter:{championID:view.game_ban_edit[index].championID}:true)[0].name_converted" style="width: 25px; height: 25px; background-size: contain"></div>
+									<select ng-if="view.async.is_ready" class="ban-select edit-game-select-team new-game-scrollbar tc-red" ng-options="e.championID as e.name for e in view.game_ban_edit[index].champion_pick_list" ng-model="view.game_ban_edit[index].championID" ng-change="view._update_selectable_champion()"></select>
+									</div>
+								<button class="button-admin-1 small delete" ng-click="view.reset_bans(2)">Ban reset</button>
+								<div>
+									<span>Winner&nbsp;</span>
+									<button class="btn-with-icon small shield-check" ng-class='{"neon-green": view.entry_edit.team_two_won}' ng-click="view.change_winner(view.game_player_edit, 2, true)" ng-disabled="view.entry_edit.team_two_won"></button>
+									<button class="btn-with-icon small shield-cross" ng-class='{"neon-red": !view.entry_edit.team_two_won}' ng-click="view.change_winner(view.game_player_edit, 2, false)" ng-disabled="!view.entry_edit.team_two_won"></button>
+									</div>
+								</div>
+							<div class="body">
+								<div class="player" ng-repeat="index in [5,6,7,8,9] track by $index">
+									<div class="summoners">
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e.key as e.val for e in leagueapi.get_summoner_list()" ng-model="view.game_player_edit[index].summoner_one"></select>
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e.key as e.val for e in leagueapi.get_summoner_list()" ng-model="view.game_player_edit[index].summoner_two"></select>
+										</div>
+									<div class="level">
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e for e in leagueapi.get_level_list()" ng-model="view.game_player_edit[index].level"></select>
+										</div>
+									<div class="champion d-flex align-items-center justify-content-center" style="min-width: 135px; gap: 5px">
+										<div ng-if="view.game_player_edit[index].championID" ng-class="(view.champion_list | filter:{championID:view.game_player_edit[index].championID}:true)[0].name_converted" style="width: 25px; height: 25px; background-size: contain"></div>
+										<select ng-if="view.async.is_ready" class="edit-game-select-team new-game-scrollbar" ng-options="e.championID as e.name for e in view.game_player_edit[index].champion_pick_list" ng-model="view.game_player_edit[index].championID" ng-change="view._update_selectable_champion()">
+											<option value="">No Champ</option>
+											</select>
+										</div>
+									<div class="summoner">
+										<select ng-if="view.async.is_ready" class="edit-game-select-team new-game-scrollbar" ng-options="e.playerID as e.ingame_name for e in view.game_player_edit[index].player_pick_list" ng-model="view.game_player_edit[index].playerID" ng-change="view._update_selectable_player()">
+											<option value="">No Player</option>
+											</select>
+										</div>
+									<div class="position">
+										<select class="edit-game-select-team new-game-scrollbar" ng-options="e for e in leagueapi.get_position_list()" ng-model="view.game_player_edit[index].position"></select>
+										</div>
+									<div class="kda">
+										<input class="input edit-game-input-team" type="text" inputmode="numeric" pattern="^-?\d+$" maxlength="2" placeholder="K" ng-model="view.game_player_edit[index].kills" />
+										<input class="input edit-game-input-team" type="text" inputmode="numeric" pattern="^-?\d+$" maxlength="2" placeholder="D" ng-model="view.game_player_edit[index].deaths" />
+										<input class="input edit-game-input-team" type="text" inputmode="numeric" pattern="^-?\d+$" maxlength="2" placeholder="A" ng-model="view.game_player_edit[index].assists" />
+										</div>
+									<div class="cs">
+										<input class="input edit-game-input-team" type="text" maxlength="3" placeholder="CS" ng-model="view.game_player_edit[index].creep_score" />
+										</div>
+									<div class="gold">
+										<input class="input edit-game-input-team" type="" maxlength="5" placeholder="Gold" ng-model="view.game_player_edit[index].gold" />
+										</div>
+									</div>
+								</div>
+
+						</div>
+					</div>
+
+				</div>
+
+			<div class="footer">
+				<div class="button-admin-1 delete" ng-if="view.entry_edit.gameID" ng-click="view.show_delete_game(view.entry_edit)">Delete game</div>
+				<div class="button-admin-1 edit" ng-if="view.entry_edit.gameID" ng-click="view.show_update_game(view.entry_edit)">Open Update Panel</div>
+				<div class="badge-1 success" ng-if="view.show.new_game.param_verified">All parameters are valid!</div>
+				<div class="badge-1 success" ng-if="view.show.new_game.created_success">Customgame created successfully!</div>
+				<div class="badge-1 error" ng-if="view.show.new_game.error_msg">{{view.show.new_game.error_msg}}</div>
+				<button class="button-admin-1 light-blue" ng-if="!view.entry_edit.gameID" ng-click="view.verify_new_game_param(view.entry_edit, view.game_player_edit, view.game_ban_edit)">Verify Game Parameters</button>
+				<button class="button-admin-1 new" ng-if="!view.entry" ng-disabled="!view.game_metadata || view.show.new_game.error_msg || view.show.new_game.created_success" ng-click="view.create_custom_game(view.game_metadata)">Create Custom Game</button>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+
+	<league-popup ng-if="view.show.source_full" xa-popup-options='{"overlayClose":true, "z-index": "1200", "width":"58%", "top":"50%", "height": "650px", "left":"52%", "background":"transparent !important", "position":"fixed", "transform":"translate(-50%, -50%)"}'>
+		<body-part>
+			<div>
+				<img ng-src="{{view.source_edit.image_url}}" />
+				</div>
+			</body-part>
+		</league-popup>
+
+	<league-popup ng-if="view.show.update_game.modal" xa-popup-options='{"overlayClose":true, "background-color": "#0a0e13", "width":"45%", "top":"50%", "height": "650px", "left":"52%", "position":"fixed", "transform":"translate(-50%, -50%)"}'>
+		<body-part>
+			<div class="popup-entry-edit">
+				<div class="header">
+					<div class="headline">
+						<span>Update Game ID: <b>{{view.entry_edit.gameID}}</b> -- played on: <i>{{view.entry.gameDate | phpdate: 'D, jS F Y'}}</i></span>
+						</div>
+					</div>
+				<div class="body">
+					<div class="no-changes ta-center" ng-if="!view.update_changelog.has_changes"><i>No changes made...</i></div>
+					<div class="changelog">
+
+						<table class="customstats-table slim tc-white" ng-if="view.update_changelog.has_changes">
+
+							<tbody ng-repeat="key in ['gamedata', 'playerdata', 'bandata']">
+								<tr>
+									<th class="ta-center border-bottom-1 tc-teal" colspan="4" style="font-size: 1.5rem">
+										<span ng-if="key == 'gamedata'">Game general</span>
+										<span ng-if="key == 'playerdata'">Players</span>
+										<span ng-if="key == 'bandata'">Bans</span>
+									</th>
+								</tr>
+								<tr>
+									<th class="ta-center" colspan="4">
+										<span class="no-changes" ng-if="!view.update_changelog[key].length">
+											<i>No changes made...</i>
+										</span>
+										</th>
+									</tr>
+
+								<tr ng-repeat-start="e in view.update_changelog[key] track by $index">
+									<th colspan="4">
+										<span ng-if="key == 'playerdata'">Game Player ID: {{e.game_playerID}}</span>
+										<span ng-if="key == 'bandata'">Game Ban ID: {{e.game_banID}}</span>
+									</th>
+								</tr>
+
+								<tr ng-repeat="c in e.changes">
+									<td>
+										<span>{{view.changelog_translation[c.path]}}</span>
+										</td>
+									<td>
+										<span>Original: </span>
+										<span class="tc-red ta-center">{{c.old}}</span>
+										<span ng-if="c.path == 'playerID'"> ({{view.player_list_idx[c.old].ingame_name}})</span>
+										<span ng-if="c.path == 'championID'"> ({{view.champion_list_idx[c.old].name}})</span>
+										</td>
+									<td>
+										<span><i>changed to &rarr;</i></span>
+										</td>
+									<td>
+										<span class="tc-green ta-center">{{c.new}}</span>
+										<span ng-if="c.path == 'playerID'"> ({{view.player_list_idx[c.new].ingame_name}})</span>
+										<span ng-if="c.path == 'championID'"> ({{view.champion_list_idx[c.new].name}})</span>
+										<!-- <span ng-if="view.changelog_translation[c.path]">{{view.changelog_translation[c.path]}}</span> -->
+										</td>
+									</tr>
+
+								<tr ng-repeat-end style="display: none"></tr>
+
+								</tbody>
+
+							</table>
+
+						</div>
+
+					</div>
+
+				<div class="footer">
+					<div class="badge-1 success" ng-if="view.show.update_game.success">Match was updated successfully!</div>
+					<div class="badge-1 error" ng-if="view.show.update_game.error">
+						<span>Error! Match was not updated:</span>
+						<span ng-if="view.show.update_game.error_msg"><b>{{view.show.update_game.error_msg}}</b></span>
+						</div>
+					<!-- || view.show.update_game.error || view.show.update_game.success || !view.update_changelog.has_changes" -->
+					<button class="button-admin-1 edit" ng-disabled="view.status == 100" ng-click="view.update_game(view.entry_edit); view.update_game_player_list(view.game_player_edit); view.update_game_ban_list(view.game_ban_edit)">Update game</button>
+					</div>
+
+				</div>
+			</body-part>
+		</league-popup>
+
+	<league-popup ng-if="view.show.delete_game.modal" xa-popup-options='{"overlayClose":true, "background-color": "#0a0e13", "width":"45%", "top":"50%", "height": "650px", "left":"52%", "position":"fixed", "transform":"translate(-50%, -50%)"}'>
+		<body-part>
+			<div class="popup-entry-edit">
+				<div class="header">
+					<div class="headline">
+						<span>Delete Game ID: <b>{{view.entry_edit.gameID}}</b> -- played on: <i>{{view.entry.gameDate | phpdate: 'D, jS F Y'}}</i></span>
+						</div>
+					</div>
+				<div class="body">
+					<div class="delete-game-selection">
+						<table class="customstats-table slim table-sm tc-white">
+							<tr>
+								<td>Duration</td>
+								<td colspan="3">{{view.entry_edit.duration}} minutes</td>
+								</tr>
+							<tr>
+								<td>Create Time</td>
+								<td colspan="3">{{view.entry_edit.createTime | phpdate: 'd.m.Y H:i:s'}}</td>
+								</tr>
+							<tr>
+								<td>Status</td>
+								<td colspan="3">
+									<span ng-class='{"neon-green": view.entry_edit.status == "Active", "neon-red": view.entry_edit.status == "Canceled"}'>{{view.entry_edit.status}}</span>
+									<span class="badge-1 with-icon check-circle neon-green" ng-if="view.entry_edit.status == 'Active'"></span>
+									<span class="badge-1 with-icon forbidden-circle neon-red" ng-if="view.entry_edit.status == 'Canceled'"></span>
+									</td>
+								</tr>
+							<tr ng-if="view.entry_edit.sourceID">
+								<td>
+									<span>Delete source aswell?</span>
+									<span> (ID: {{view.entry_edit.sourceID}})</span>
+									</td>
+								<td class="v-middle" colspan="2">
+									<!-- deprecated, old implementation -->
+									<img ng-if="!view.source_edit.filename && view.source_edit.sourceID" class="source-url" ng-src="{{view.source_edit.url}}" ng-click="view.select_source()" />
+
+									<!-- new implementation -->
+									<img ng-if="view.source_edit.filename" class="source-url" ng-src="{{view.source_edit.image_url}}" ng-click="view.select_source()" />
+									</td>
+								<td>
+									<button class="btn-with-icon shield-check" ng-class='{"neon-green": view.entry_edit.delete_source}' ng-click="view.entry_edit.delete_source = true" ng-disabled="view.entry_edit.delete_source"></button>
+									<button class="btn-with-icon shield-cross" ng-class='{"neon-red": !view.entry_edit.delete_source}' ng-click="view.entry_edit.delete_source = false" ng-disabled="!view.entry_edit.delete_source"></button>
+									</td>
+								</tr>
+							</table>
+						</div>
+					</div>
+
+				<div class="footer">
+					<div class="badge-1 success" ng-if="view.show.delete_game.success">Match was deleted successfully!</div>
+					<div class="badge-1 error" ng-if="view.show.delete_game.error">
+						<span>Error! Match was not deleted:</span>
+						<span ng-if="view.show.delete_game.error_msg"><b>{{view.show.delete_game.error_msg}}</b></span>
+						</div>
+					<button class="button-admin-1 edit" ng-disabled="view.status == 100 || view.show.delete_game.error || view.show.delete_game.success" ng-click="view.delete_game(view.entry_edit)">Delete game</button>
+					</div>
+
+				</div>
+			</body-part>
+		</league-popup>
+
+	<div class="loading-animation" ng-if="view.status == 100">
+		<div class="loading">
+			<div class="inner one"></div>
+			<div class="inner two"></div>
+			<div class="inner three"></div>
+			</div>
+		</div>
+
+	</article>

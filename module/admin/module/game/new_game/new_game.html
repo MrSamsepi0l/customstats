@@ -104,7 +104,6 @@
 					<input class="tournament-newgame-fileinput" type="file" ng-if="!view.show.image_uploaded" name="file" id="file" ng-file="uploadfiles" style="width: 50%" />
 					<button class="btn newgame-check-entries-add-game" ng-if="!view.show.image_uploaded && view.newgame.gameDate && view.status != 100" value="Upload" id="upload" ng-click="view.prepare_image_upload()">Quelle&nbsp;hochladen</button>
 					<span class="abu-text-player newgame-success-message" ng-if="view.show.image_uploaded">Quelle&nbsp;erfolgreich&nbsp;hochgeladen</span>
-					<button class="btn newgame-check-entries-add-game" ng-if="view.status != 100 && view.uploaded_url_complete" custom-hover="{{view.uploaded_url_complete}}" ng-click="view.interpret_image_by_ai(view.uploaded_url_complete)">Felder mit AI ausfüllen</button>
 			  	</div>
 
 				<div class="footer">

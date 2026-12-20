@@ -1,0 +1,376 @@
+.edit-customgame {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	width: 100%;
+
+    >.header {
+        width: 100%;
+        padding: 1rem 1rem 1rem 1rem;
+        animation: fadein .8s;
+
+        /* new */
+        background-color: #0f1519;
+
+        >.headline {
+            font-size: 3rem;
+            letter-spacing: 3px;
+            color: var(--tc-headline);
+            }
+        }
+
+	>.body {
+		display: flex;
+		flex-direction: row;
+		justify-content: flex-start;
+		gap: 10px;
+		padding: 1rem 1rem 1rem 1rem;
+
+		>.edit-game-list {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+			width: 20%;
+			background-color: #0f1519;
+
+			>.header {
+				background-color: #18262b;
+				padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+
+				>.headline {
+
+					}
+
+				}
+
+			>.body {
+				overflow-y: auto;
+				max-height: 585px;
+				}
+
+			>.footer {
+				display: flex;
+				justify-content: flex-end;
+				padding: 1rem 1rem 1rem 0rem;
+				}
+			}
+
+		>.edit-game-entry {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+			width: 80%;
+
+			>.header {
+				display: flex;
+				flex-direction: row;
+				background-color: #18262b;
+				padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+				gap: 10px;
+				align-items: center;
+				justify-content: space-between;
+
+				>.headline {
+
+					padding: 1rem 1rem 1rem 1rem;
+					}
+				}
+
+			>.body {
+				display: flex;
+				flex-direction: row;
+
+				>.game-data-general {
+					display: flex;
+					height: 100%;
+					width: 30%;
+					}
+
+				>.game-data-team {
+					display: flex;
+					flex-direction: column;
+					height: 100%;
+					width: 70%;
+					padding-left: 1rem;
+
+					>.team {
+						display: flex;
+						flex-direction: column;
+						width: 100%;
+						height: 50%;
+
+						>.header {
+							display: flex;
+							align-items: center;
+							justify-content: space-between;
+							width: 100%;
+							padding-top: 0.5rem;
+
+							>.headline {
+
+								}
+							}
+
+						>.body {
+							display: flex;
+							width: 100%;
+							flex-direction: column;
+							align-items: center;
+							justify-content: space-evenly;
+							min-height: 50px;
+
+							>.player {
+								display: flex;
+								width: 100%;
+								flex-direction: row;
+								align-items: center;
+								justify-content: space-between;
+								min-height: 50px;
+
+								input {
+									border-radius: 5px;
+									}
+
+								>.summoner {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									}
+
+								>.summoners {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									}
+
+								>.level {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									}
+
+								>.champion {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									}
+
+								/* Position */
+								>.position {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									}
+
+								/* K/D/A */
+								>.kda {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+									gap: 3px;
+
+									>.input {
+										width: 35px;
+										}
+									}
+
+								/* CS */
+								>.cs {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+
+									>.input {
+										width: 40px;
+										}
+									}
+
+								/* Gold */
+								>.gold {
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+
+									>.input {
+										width: 50px;
+										}
+									}
+								}
+							}
+						}
+
+					>.team-one {
+
+						}
+
+					>.team-two {
+
+						}
+					}
+				}
+
+			>.footer {
+				display: flex;
+				flex-direction: row;
+				justify-content: flex-end;
+				align-items: center;
+				gap: 20px;
+				width: 100%;
+				padding: 1rem 0rem 1rem 0rem;
+				background-color: #0f1519;
+				}
+			}
+		}
+	}
+
+.popup-entry-edit {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	padding: 1rem 1rem 1rem 1rem;
+
+	>.header {
+		display: flex;
+		flex-direction: row;
+		width: 100%;
+		padding: 5px;
+
+		>.headline {
+			font-size: 1.2rem;
+			}
+		}
+
+	>.body {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+
+		>.no-changes {
+			padding: 1rem 1rem 1rem 1rem;
+			}
+
+		>.changelog {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			gap: 15px;
+
+			>.data {
+				padding: 1rem 0rem 1rem 0rem;
+				}
+			}
+		}
+
+	>.footer {
+		margin-top: auto;
+		display: flex;
+		justify-content: flex-end;
+		gap: 70px;
+		}
+	}
+
+.source-url{
+	vertical-align: middle;
+	box-shadow: rgba(0, 0, 0, 0.2) 0px 60px 40px -7px;
+	border-style: none;
+	width: 250px;
+	height: auto;
+	}
+
+.source-url:hover {
+	cursor: pointer;
+	transition: all 0.1s ease-in;
+	transform: scale(1.2);
+	}
+
+
+.edit-game-input {
+	color: #ffffff;
+	font-size: 0.75rem;
+	line-height: 1.0rem;
+	vertical-align: middle;
+	border-style: none;
+	background: #121314;
+	outline: none;
+	padding: 7px 7px 7px 7px;
+	border-radius: 5px;
+	/*width: 35%;*/
+	margin-right: 2rem;
+	}
+
+.edit-game-input-team {
+	color: #fff;
+	font-size: 0.75rem;
+	line-height: 1.0rem;
+	vertical-align: middle;
+	border-color: #2c2c2c;
+	border-style: ridge;
+	background: #121314;
+	outline: none;
+	padding: 5px 5px 5px 5px;
+	}
+
+.edit-game-select-team {
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 5px 5px 5px 5px;
+    color: #fff;
+    background: #0f1519;
+    border-radius: 5px;
+	}
+
+.clear-ban-btn {
+    color: #fff;
+    background-color: #372222;
+    font-size: 1.0rem;
+    padding: 10px 10px 10px 10px;
+    border: 1px transparent;
+    user-select: none;
+    outline: none;
+    border-radius: 10px;
+    display: inline-block;
+    transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+	}
+
+.clear-ban-btn:hover {
+	background-color: #1c1010;
+	transition: all 0.3s ease;
+	}
+
+.edit-game-checkbox {
+	background-color: #838383;
+	}
+
+.edit-game-checkbox-enabled {
+	background-color: #6daf8d;
+    width: 32px;
+    height: 32px;
+	}
+
+.edit-game-checkbox-disabled {
+	background-color: #cf6060;
+    width: 32px;
+    height: 32px;
+	}
+
+
+/* width */
+.edit-game-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+/* Track */
+.edit-game-scrollbar::-webkit-scrollbar-track {
+  background: #0a0e13;
+}
+
+/* Handle */
+.edit-game-scrollbar::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+/* Handle on hover */
+.edit-game-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

@@ -365,40 +365,6 @@ angular.module('customstats').factory('$app', ['$rootScope', '$http', '$interval
             return this.ajax({'method': 'GET', 'url': 'chat/socket/connect.json', 'timeout': timeout}, 'Connect Chat Socket', qfn);
             },
 
-        send_api_ocr_space_request(url, apikey, param, qfn){
-
-            // API request url
-            url = url || 'https://api.ocr.space/parse/image';
-            apikey = apikey || 'e2049dfc6788957';
-
-            // define form data
-            const form_data = new FormData();
-
-            // for each given param
-            _.each(param, function(e, key){
-
-                // add param to request
-                form_data.append(key, e);
-                });
-
-            // send request to API
-            fetch(url, {method: 'POST', headers: {"apikey": apikey}, body: form_data}).then(function(response){
-
-                // decode response, wait for result
-                response.json().then(function(decoded_response){
-
-                    // run each matching response function
-                    _.each(qfn, function(fn, i){
-                        _.each(i.split('|'), function(status){
-                            if(status == response.status || status == '*'){
-                                fn(decoded_response, response.status);
-                                }
-                            });
-                        });
-                    });
-                });
-            },
-
         does_image_exist: function(url){
 
             // if no url given, return false
@@ -425,6 +391,100 @@ angular.module('customstats').factory('$app', ['$rootScope', '$http', '$interval
                 });
             },
 
+        read_rofl_metadata : function(file, callback){
+            var sizes, try_read;
+
+            // slice sizes, grows if the json is cut off
+            sizes = _.uniq(_.map([256 * 1024, 2 * 1024 * 1024, file.size], function(size){
+                return Math.min(size, file.size);
+                }));
+
+            // read the file from the start up to the given slice size
+            try_read = function(index){
+                var file_reader = new FileReader();
+
+                // file reader
+                file_reader.onload = function(file_loaded_event){
+                    var bytes, text, start, i, c, depth = 0, in_string = false, escaped = false, meta;
+
+                    // take bytes
+                    bytes = new Uint8Array(file_loaded_event.target.result);
+
+                    // check header
+                    if(String.fromCharCode.apply(null, bytes.subarray(0, 4)) !== 'RIOT'){
+
+                        // return invalid file
+                        return callback('Not a valid rofl file');
+                        }
+
+                    // decode to text and find start of json
+                    text = new TextDecoder('utf-8').decode(bytes);
+                    start = text.indexOf('{"gameLength"');
+
+                    // walk through the json, braces inside strings are ignored
+                    if(start !== -1) for(i = start; i < text.length; i++){
+                        c = text[i];
+
+                        // inside a string, only look for the end of it
+                        if(in_string){
+                            if(escaped) escaped = false;
+                            else if(c === '\\') escaped = true;
+                            else if(c === '"') in_string = false;
+                            continue;
+                            }
+
+                        // count braces
+                        if(c === '"') in_string = true;
+                        else if(c === '{') depth++;
+                        else if(c === '}') depth--;
+
+                        // json complete
+                        if(depth === 0){
+
+                            // try
+                            try{
+
+                                // parsing JSON
+                                meta = JSON.parse(text.slice(start, i + 1));
+
+                                // statsJson is a json string inside the json
+                                if(_.isString(meta.statsJson)) meta.statsJson = JSON.parse(meta.statsJson);
+                                }
+
+                            // on error
+                            catch(e){
+
+                                // return invalid JSON
+                                return callback('Metadata is not valid json');
+                                }
+
+                            // return valid metadata
+                            return callback(null, meta);
+                            }
+                        }
+
+                    // json cut off, try again with a bigger slice
+                    if(index + 1 < _.size(sizes)) return try_read(index + 1);
+
+                    // nothing found
+                    callback('No metadata found in rofl file');
+                    }
+
+                // file reader error
+                file_reader.onerror = function(){
+
+                    // file not readable
+                    callback('File could not be read');
+                    }
+
+                // read slice
+                file_reader.readAsArrayBuffer(file.slice(0, sizes[index]));
+                }
+
+            // start with the smallest slice
+            try_read(0);
+            },
+
         };
 
     // global sichtbar machen
@@ -441,6 +501,7 @@ angular.module('customstats').factory('$leagueapi', ['$http', '$app', '$phpdate'
     // define obj
     var $leagueapi = {
 
+        // customstats specific
         level_list      : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
         position_list   : ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'],
         summoner_list   : [
@@ -454,6 +515,48 @@ angular.module('customstats').factory('$leagueapi', ['$http', '$app', '$phpdate'
             {key: 'smite',      val: 'Smite'},
             {key: 'cleanse',    val: 'Cleanse'},
             ],
+
+        // riot specific
+        riot_translation    : {
+            position        : {
+                'TOP'       : 'TOP',
+                'JUNGLE'    : 'JUNGLE',
+                'MIDDLE'    : 'MID',
+                'BOTTOM'    : 'ADC',
+                'UTILITY'   : 'SUPPORT',
+                },
+            summoner        : {
+                1   : 'cleanse',
+                3   : 'exhaust',
+                4   : 'flash',
+                6   : 'ghost',
+                7   : 'heal',
+                11  : 'smite',
+                12  : 'teleport',
+                13  : 'clarity',
+                14  : 'ignite',
+                21  : 'barrier',
+                },
+            champion        : {
+                'MonkeyKing'    : 'Wukong',
+                'MasterYi'      : 'Master Yi',
+                'Chogath'       : 'Cho\'Gath',
+                'XinZhao'       : 'Xin Zhao',
+                'TwistedFate'   : 'Twisted Fate',
+                'BelVeth'       : 'Bel\'Veth',
+                'AurelionSol'   : 'Aurelion Sol',
+                'KogMaw'        : 'Kog\'Maw',
+                'VelKoz'        : 'Vel\'Koz',
+                'TahmKench'     : 'Tahm Kench',
+                'RenataGlasc'   : 'Renata Glasc',
+                'JarvanIV'      : 'Jarvan IV',
+                'KSante'        : 'K\'Sante',
+                'KaiSa'         : 'Kai\'Sa',
+                'KhaZix'        : 'Kha\'Zix',
+                'RekSai'        : 'Rek\'Sai',
+                'MissFortune'   : 'Miss Fortune',
+                },
+            },
 
         // executes api request by name
         send_request : function(fn, params, qfn, url){
@@ -485,6 +588,33 @@ angular.module('customstats').factory('$leagueapi', ['$http', '$app', '$phpdate'
 
             // return integer list of all levels
             return this.level_list;
+            },
+
+        translate_riot_position : function(position){
+
+            // get position
+            var translated = this.riot_translation.position[position];
+
+            // return translated position or null
+            return translated ? translated : null;
+            },
+
+        translate_riot_summoner : function(summonerID){
+
+            // get summoner
+            var translated = this.riot_translation.summoner[summonerID];
+
+            // return translated summoner or null
+            return translated ? translated : null;
+            },
+
+        translate_riot_champion : function(champion_name){
+
+            // get champion
+            var translated = this.riot_translation.champion[champion_name];
+
+            // return translated champion or null
+            return translated ? translated : null;
             },
 
         get_random_playerlist : function(){

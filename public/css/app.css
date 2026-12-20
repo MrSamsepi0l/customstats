@@ -381,6 +381,21 @@ a {
 		-webkit-mask: var(--icon-shield-cross) center / contain no-repeat;
 		}
 
+	&.check-circle {
+		mask: var(--icon-check-circle) center / contain no-repeat;
+		-webkit-mask: var(--icon-check-circle) center / contain no-repeat;
+		}
+
+	&.forbidden-circle {
+		mask: var(--icon-forbidden-circle) center / contain no-repeat;
+		-webkit-mask: var(--icon-forbidden-circle) center / contain no-repeat;
+		}
+
+	&.folder-cloud {
+		mask: var(--icon-folder-cloud) center / contain no-repeat;
+		-webkit-mask: var(--icon-folder-cloud) center / contain no-repeat;
+		}
+
 	&.neon-green {
 		background-color: #adffce;
 		}
@@ -405,6 +420,11 @@ a {
 	border: 1px transparent;
 	text-align: center;
 	border-radius: 15px;
+
+	&.small {
+		gap: 7.5px;
+		padding: 7.5px;
+		}
 
 	&.info {
 		color: var(--tc-bright);

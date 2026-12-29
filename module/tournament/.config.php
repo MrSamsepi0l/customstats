@@ -22,10 +22,14 @@ if($this->user_logged()){
 		/* JS & CSS Modul laden */
 		$this->build_environment('header:js[]', $moduleurl.'/tournament.js', 50, 'defer');
 		$this->build_environment('header:css[]', $moduleurl.'/tournament.css', 50);
-		}
 
-	// if user has right
-	if($this->check_user_right('customstats:tournament')){
+		// Ausführbare Funktionen inkl. benötigtes Recht
+		$this->build_environment('customstats_base_api:execute[]', (object)[
+			'fn'		=> 'customstats_api_get_config',
+			'ns'		=> '\customstats\api::get_config',
+			'param'		=> true,
+			'priority'	=> 700,
+			]);
 
 		// Ausführbare Funktionen inkl. benötigtes Recht
 		$this->build_environment('customstats_leagueapi:execute[]', (object)[

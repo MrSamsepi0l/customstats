@@ -45,7 +45,7 @@ angular.module('customstats').controller('customstats.league:bestof_controller',
 				};
 
 			// load
-			$app.send_base_request('customstats_base_get_config', param, {
+			$app.send_base_request('customstats_api_get_config', param, {
 				200 : function(data){
 
 					// take data

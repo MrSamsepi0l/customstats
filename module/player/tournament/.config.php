@@ -32,8 +32,8 @@ if($this->user_logged()){
 
 		// Ausführbare Funktionen inkl. benötigtes Recht
 		$this->build_environment('customstats_base_api:execute[]', (object)[
-			'fn'		=> 'customstats_base_get_config',
-			'ns'		=> '\customstats\base\config::get_config',
+			'fn'		=> 'customstats_api_get_config',
+			'ns'		=> '\customstats\api::get_config',
 			'param'		=> true,
 			'priority'	=> 700,
 			]);

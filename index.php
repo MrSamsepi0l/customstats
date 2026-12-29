@@ -23,7 +23,9 @@ psrloader::register($_SERVER['ROOT_DIRECTORY'].'/lib');
 if(!empty($_SERVER['LOG_PATH'])){
 
 	// Baue Error-Config mit Logfunktion, Log-Pfad und Format
-	$error_handler_config = ['log' => \heart\core\error::log_fn($_SERVER['LOG_PATH'].'/php', '{req_Y}-{req_m}', '{req_d}.log')];
+	$error_handler_config = [
+		'log' => \heart\core\error::log_fn($_SERVER['LOG_PATH'].'/php', '{req_Y}-{req_m}', '{req_d}.log')
+		];
 
 	// Wenn Errors ausgegeben werden sollen, füge Wert und Funktion zur Error-Config hinzu
 	if(!empty($_SERVER['PRINT_ERROR']))	$error_handler_config['print'] = \heart\core\error::print_fn(true);

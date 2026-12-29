@@ -176,7 +176,7 @@ angular.module('customstats').controller('customstats.tournament_all_profile_con
 			self.status = 100;
 
 			// load user list
-			$app.send_base_request('customstats_base_get_config', param, {
+			$app.send_base_request('customstats_api_get_config', param, {
 				200 : function(data){
 
 					// take data

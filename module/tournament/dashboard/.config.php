@@ -29,6 +29,12 @@ if($this->user_logged()){
 			'param'		=> true,
 			'priority'	=> 700,
 			]);
+
+		$this->build_environment('customstats_leagueapi:execute[]', (object)[
+			'fn'		=> 'customstats_tournament_get_timeserie',
+			'param'		=> true,
+			'priority'	=> 700,
+			]);
 		}
 
 	}

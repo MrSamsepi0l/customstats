@@ -23,6 +23,14 @@ if($this->user_logged()){
 		$this->build_environment('header:css[]', $moduleurl.'/chat.css', 50);
 		$this->build_environment('header:js[]', $moduleurl.'/chat.js', 50, 'defer');
 
+		// Ausführbare Funktionen inkl. benötigtes Recht
+		$this->build_environment('customstats_base_api:execute[]', (object)[
+			'fn'		=> 'customstats_base_api_get_config',
+			'ns'		=> '\customstats\api::get_config',
+			'param'		=> true,
+			'priority'	=> 700,
+			]);
+
 		// if user has right to load messages
 		if($this->check_user_right('customstats:request:load_chatlist')){
 
